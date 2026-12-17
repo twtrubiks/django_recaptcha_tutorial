@@ -1,3 +1,4 @@
 Django==5.2.20
 django-bootstrap5==26.4
 django-recaptcha==4.1.0
+django-turnstile==0.1.3

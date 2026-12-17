@@ -9,6 +9,11 @@
 
 {% block content %}
 
+    <p>
+        <a href="{% url "comments" %}">Google reCAPTCHA</a> |
+        <a href="{% url "turnstile_comments" %}">Cloudflare Turnstile</a>
+    </p>
+
     {% for comment in comments %}
     <div class="d-flex">
         <div class="flex-shrink-0">
@@ -22,12 +27,14 @@
     <hr>
     {% endfor %}
 
-    <form action="/comments/" method="post">
+    <form method="post">
         {% csrf_token %}
         {% bootstrap_form form %}
-        {% for error in form.captcha.errors %}
-            <div class="alert alert-danger" role="alert">{{ error }}</div>
-        {% endfor %}
+        {% if form.captcha.is_hidden %}
+            {% for error in form.captcha.errors %}
+                <div class="alert alert-danger" role="alert">{{ error }}</div>
+            {% endfor %}
+        {% endif %}
         <button type="submit" class="btn btn-success">
             <i class="fa fa-check" aria-hidden="true"></i>POST
         </button>

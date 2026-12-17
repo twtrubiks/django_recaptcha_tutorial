@@ -1,8 +1,13 @@
-# django-recaptcha-tutorial 📝
+# django-recaptcha-turnstile-tutorial 📝
 
-今天要教大家使用 [Django](https://github.com/django/django) 結合 [Google's reCAPTCHA](https://developers.google.com/recaptcha/) :smile:
+今天要教大家使用 [Django](https://github.com/django/django) 結合驗證碼，這邊有兩種範例 :smile:
 
-* [Youtube Tutorial](https://youtu.be/nxPY0F59sjM)
+| 範例 | 使用者會看到 | key | 頁面 |
+| --- | --- | --- | --- |
+| [Google reCAPTCHA v3](#google-recaptcha) | 只有右下角標章 | 要先申請 | `/comments/` |
+| [Cloudflare Turnstile](#cloudflare-turnstile) | 一個小方塊，有時要勾選 | 有測試 key，可直接執行 | `/comments/turnstile/` |
+
+* [Youtube Tutorial](https://youtu.be/nxPY0F59sjM) ( 影片只有介紹 Google reCAPTCHA )
 
 建議對 [Django](https://github.com/django/django) 不熟悉的朋友，可以先觀看我之前寫的文章（ 進入 [Django](https://github.com/django/django)  的世界）
 
@@ -22,20 +27,29 @@
 
 目前最常用的，就是 google 的驗證碼，所以，今天我要教大家如何透過 [Django](https://github.com/django/django) 使用 Google's reCAPTCHA :grinning:
 
-## 教學
+另外也會介紹 Cloudflare Turnstile，大家可以選擇適合自己的。
 
-透過 [django-recaptcha](https://github.com/django-recaptcha/django-recaptcha) 完成 Google's reCAPTCHA，
+## 執行專案
+
+兩種範例共用同一個留言板，先安裝套件、建立存留言的資料表，再啟動 server
+
+```cmd
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+```
+
+* Google reCAPTCHA：[http://127.0.0.1:8000/comments/](http://127.0.0.1:8000/comments/) ( 要先設定 key )
+* Cloudflare Turnstile：[http://127.0.0.1:8000/comments/turnstile/](http://127.0.0.1:8000/comments/turnstile/)
+
+## Google reCAPTCHA
+
+透過 [django-recaptcha](https://github.com/django-recaptcha/django-recaptcha) 完成 [Google's reCAPTCHA](https://developers.google.com/recaptcha/)，
 
 安裝，請在 cmd ( 命令提示字元 ) 輸入以下指令，
 
 ```python
 pip install django-recaptcha
-```
-
-也可以直接安裝 requirements.txt，因為我有用到其他的 Package
-
-```python
-pip install -r requirements.txt
 ```
 
 接著請將 django_recaptcha 加入 [settings.py](https://github.com/twtrubiks/django_recaptcha_tutorial/blob/master/django_recaptcha_tutorial/settings.py) 裡的 INSTALLED_APPS
@@ -94,26 +108,21 @@ class CommentForm(forms.ModelForm):
 前端 render 的部份也很簡單，底下有加上 bootstrap ( 使用 [django-bootstrap5](https://github.com/zostera/django-bootstrap5) )
 
 ```python
-<form action="/comments/" method="post">
+<form method="post">
         {% csrf_token %}
         {% bootstrap_form form %}
-        {% for error in form.captcha.errors %}
-            <div class="alert alert-danger" role="alert">{{ error }}</div>
-        {% endfor %}
+        {% if form.captcha.is_hidden %}
+            {% for error in form.captcha.errors %}
+                <div class="alert alert-danger" role="alert">{{ error }}</div>
+            {% endfor %}
+        {% endif %}
         <button type="submit" class="btn btn-success">
             <i class="fa fa-check" aria-hidden="true"></i>POST
         </button>
 </form>
 ```
 
-## 執行畫面
-
-第一次執行請先建立資料庫，再啟動 server
-
-```cmd
-python manage.py migrate
-python manage.py runserver
-```
+### 執行畫面
 
 直接瀏覽 [http://127.0.0.1:8000/comments/](http://127.0.0.1:8000/comments/)
 
@@ -141,11 +150,60 @@ ReCAPTCHA validation failed due to its score of 0.9 being lower than the require
 
 如果想要看得到的勾選框，請改用 `ReCaptchaV2Checkbox`，並且另外申請 v2 的 key ( v2 和 v3 的 key 不能共用 )，
 
+## Cloudflare Turnstile
+
+除了 Google reCAPTCHA，也可以使用 [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/)，
+
+免費版不限制驗證次數，而且不會出現圖片題，頂多請使用者勾選一下 :thumbsup:
+
+這邊使用 [django-turnstile](https://github.com/zmh-program/django-turnstile)
+
+```cmd
+pip install django-turnstile
+```
+
+將 turnstile 加入 [settings.py](https://github.com/twtrubiks/django_recaptcha_tutorial/blob/master/django_recaptcha_tutorial/settings.py) 裡的 INSTALLED_APPS，並設定 key
+
+```python
+INSTALLED_APPS = [
+    ......
+    'turnstile',
+]
+
+TURNSTILE_SITEKEY = '1x00000000000000000000AA'
+TURNSTILE_SECRET = '1x0000000000000000000000000000000AA'
+```
+
+上面是 Cloudflare 官方提供的[測試 key](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)，不用註冊就可以直接執行，
+
+畫面上會有一行紅字 `For testing only` ( 中文是 `僅用於測試` )，這是正常的，換成自己的 key 就會消失。
+
+![](https://cdn.imgpile.com/f/ODJOk7k_wm.webp)
+
+注意 :exclamation: 測試 key **一定會通過**，沒有任何防護效果，正式環境請到 [Cloudflare Dashboard](https://dash.cloudflare.com/?to=/:account/turnstile) 申請自己的 key，
+
+如果沒有設定這兩個 key，django-turnstile 也會直接使用測試 key，不會有錯誤訊息。
+
+接著在 [forms.py](https://github.com/twtrubiks/django_recaptcha_tutorial/blob/master/comments/forms.py) 裡面使用 `TurnstileField` 即可
+
+```python
+from turnstile.fields import TurnstileField
+
+class TurnstileCommentForm(CommentForm):
+    captcha = TurnstileField(label="")
+```
+
+直接瀏覽 [http://127.0.0.1:8000/comments/turnstile/](http://127.0.0.1:8000/comments/turnstile/)
+
+想看驗證失敗的樣子，可以把 `TURNSTILE_SECRET` 暫時改成 `2x0000000000000000000000000000000AA` ( 一定會失敗 )，
+
+送出後畫面會顯示 `Turnstile could not be verified.`
+
 ## 後記
 
-整體操作完，相信大家應該覺得不難，蠻好上手的，透過 Google's reCAPTCHA 我們可以解決像
+整體操作完，相信大家應該覺得不難，蠻好上手的，透過 Google's reCAPTCHA 或 Cloudflare Turnstile，
 
-是前面所說的各種攻擊，也可以用來減輕表單頁面上的暴力攻擊，剩下的就留給大家研究 :stuck_out_tongue_closed_eyes:
+我們可以解決像是前面所說的各種攻擊，也可以用來減輕表單頁面上的暴力攻擊 :stuck_out_tongue_closed_eyes:
 
 ## 執行環境
 
@@ -157,6 +215,8 @@ ReCAPTCHA validation failed due to its score of 0.9 being lower than the require
 * [Django](https://www.djangoproject.com/)
 * [django-recaptcha](https://github.com/django-recaptcha/django-recaptcha)
 * [google-recaptcha](https://www.google.com/recaptcha/intro/android.html)
+* [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/)
+* [django-turnstile](https://github.com/zmh-program/django-turnstile)
 
 ## License
 

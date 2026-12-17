@@ -1,6 +1,7 @@
 from django_recaptcha.fields import ReCaptchaField
 from django_recaptcha.widgets import ReCaptchaV2Checkbox, ReCaptchaV3
 from django import forms
+from turnstile.fields import TurnstileField
 
 from .models import Comment
 
@@ -27,3 +28,8 @@ class CommentForm(forms.ModelForm):
     class Meta:
         model = Comment
         fields = ("name", "text", "captcha")
+
+
+class TurnstileCommentForm(CommentForm):
+    # 欄位和 CommentForm 相同，只把 captcha 換成 Cloudflare Turnstile
+    captcha = TurnstileField(label="")

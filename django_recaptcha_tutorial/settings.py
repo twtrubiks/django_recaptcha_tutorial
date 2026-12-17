@@ -30,6 +30,11 @@ ALLOWED_HOSTS = ['*']
 RECAPTCHA_PUBLIC_KEY = 'Your Captcha_Public_Key'
 RECAPTCHA_PRIVATE_KEY = 'Your Captcha_Private_Key'
 
+# Cloudflare 官方的測試 key，一定會通過，正式環境請換成自己的 key
+# https://developers.cloudflare.com/turnstile/troubleshooting/testing/
+TURNSTILE_SITEKEY = '1x00000000000000000000AA'
+TURNSTILE_SECRET = '1x0000000000000000000000000000000AA'
+
 # Application definition
 
 INSTALLED_APPS = [
@@ -42,6 +47,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django_bootstrap5',
     'django_recaptcha',
+    'turnstile',
 ]
 
 MIDDLEWARE = [
