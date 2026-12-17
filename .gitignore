@@ -20,7 +20,6 @@ lib64/
 parts/
 sdist/
 var/
-migrations/
 *.egg-info/
 .installed.cfg
 *.egg
@@ -52,6 +51,7 @@ coverage.xml
 
 # Django stuff:
 *.log
+db.sqlite3
 local_settings.py
 
 # Flask stuff:

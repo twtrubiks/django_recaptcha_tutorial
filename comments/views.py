@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 
 from .forms import CommentForm
 from .models import Comment
@@ -14,6 +14,7 @@ def comments(request):
         form = CommentForm(request.POST)
         if form.is_valid():
             form.save()
+            return redirect("comments")
     else:
         form = CommentForm()
 

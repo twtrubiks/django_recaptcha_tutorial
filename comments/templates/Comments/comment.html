@@ -1,5 +1,5 @@
 {% extends "Comments/base.html" %}
-{% load bootstrap3 %}
+{% load django_bootstrap5 %}
 {% load static %}
 
 {% block title %}
@@ -10,12 +10,12 @@
 {% block content %}
 
     {% for comment in comments %}
-    <div class="media">
-        <div class="media-left media-top">
-            <img src="{% static "img/fb_icon.png" %}" class="media-object" style="width:80px">
+    <div class="d-flex">
+        <div class="flex-shrink-0">
+            <img src="{% static "img/fb_icon.png" %}" style="width:80px" alt="">
         </div>
-        <div class="media-body">
-            <h4 class="media-heading">{{comment.name}} <small><i>Posted on {{ comment.created }}</i></small></h4>
+        <div class="flex-grow-1 ms-3">
+            <h4>{{comment.name}} <small><i>Posted on {{ comment.created }}</i></small></h4>
             <p>{{ comment.text }}</p>
         </div>
     </div>
@@ -25,11 +25,12 @@
     <form action="/comments/" method="post">
         {% csrf_token %}
         {% bootstrap_form form %}
-        {% buttons %}
-            <button type="submit" class="btn btn-success btn-product">
-                <i class="fa fa-check" aria-hidden="true"></i>POST
-            </button>
-        {% endbuttons %}
+        {% for error in form.captcha.errors %}
+            <div class="alert alert-danger" role="alert">{{ error }}</div>
+        {% endfor %}
+        <button type="submit" class="btn btn-success">
+            <i class="fa fa-check" aria-hidden="true"></i>POST
+        </button>
     </form>
 
 

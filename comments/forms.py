@@ -1,5 +1,5 @@
-from captcha.fields import ReCaptchaField
-from captcha.widgets import ReCaptchaV2Invisible, ReCaptchaV2Checkbox, ReCaptchaV3
+from django_recaptcha.fields import ReCaptchaField
+from django_recaptcha.widgets import ReCaptchaV2Checkbox, ReCaptchaV3
 from django import forms
 
 from .models import Comment
@@ -19,14 +19,9 @@ class CommentForm(forms.ModelForm):
     #         }
     #     )
     # )
-    # captcha = ReCaptchaField(widget=ReCaptchaV2Invisible)
 
     captcha = ReCaptchaField(
-        widget=ReCaptchaV3(
-            attrs={
-                "required_score": 0.85,
-            }
-        )
+        widget=ReCaptchaV3(required_score=0.85)
     )
 
     class Meta:
